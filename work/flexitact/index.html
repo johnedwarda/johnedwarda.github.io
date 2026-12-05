@@ -29,7 +29,7 @@
   #back:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
   #back .dot { width: 32px; height: 32px; border-radius: 16px; background: var(--pill); color: var(--on-pill); display: grid; place-items: center;
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  #back:hover .dot { transform: translateX(-3px); }
+  #back:hover .dot { transform: translate(-2px, -2px); }
   #back:active .dot { transform: scale(0.92); }
   #back:focus-visible { outline: 2px solid var(--pill); outline-offset: 3px; }
   @media (max-width: 519px) { header { padding: 12px 16px; } h1 { font-size: 15px; }
@@ -88,7 +88,7 @@
 <header>
   <svg class="je" viewBox="2 6 81 96" role="img" aria-label="John Edward"><path d="M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z" fill="currentColor"/><circle cx="20" cy="18" r="7.5" fill="#6A5CFF"/><path d="M35.5 57H73.5A19 19 0 1 0 69.1 69.2" fill="none" stroke="currentColor" stroke-width="11"/></svg>
   <h1>FlexiTact <span>· case study</span></h1>
-  <button id="back" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M11.5 7H2.5M6 3.5 2.5 7 6 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+  <button id="back" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 10.5 3.5 3.5M3.5 9V3.5H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 </header>
 <main>
   <div class="visual">
