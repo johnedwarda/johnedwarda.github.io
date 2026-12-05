@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C10">
+<title>FlexiTact — case study</title>
+<meta name="description" content="FlexiTact: an in-car interaction model where the touchscreen and physical controls work together. Patent pending.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --bg: #0A0C10; --ink: #ECEFF3; --muted: #8E97A6; --line: rgba(255,255,255,0.12); --pill: #8F86FF; --on-pill: #0D0E10;
+    --orange: #F29A3A; --blue: #2F9BFF; --panel: #12151B; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  body.stack { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  html:has(body.stack) { height: auto; }
+
+  header { width: 100%; flex: none; padding: 16px 20px; display: flex; align-items: center; gap: 10px; }
+  header .je { width: 24px; height: 29px; display: block; flex: none; }
+  h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; min-width: 0; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  #back { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px 0 18px; border: 0;
+    border-radius: 22px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.25s; }
+  #back:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  #back .dot { width: 32px; height: 32px; border-radius: 16px; background: var(--pill); color: var(--on-pill); display: grid; place-items: center;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  #back:hover .dot { transform: translateX(-3px); }
+  #back:active .dot { transform: scale(0.92); }
+  #back:focus-visible { outline: 2px solid var(--pill); outline-offset: 3px; }
+  @media (max-width: 519px) { header { padding: 12px 16px; } h1 { font-size: 15px; }
+    #back { height: 40px; border-radius: 20px; padding: 0 6px 0 16px; gap: 10px; font-size: 14px; } #back .dot { width: 28px; height: 28px; border-radius: 14px; } }
+  @media (prefers-reduced-motion: reduce) { #back .dot { transition: none; } }
+
+  main { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: stretch; gap: 64px; padding: 16px 40px 32px; }
+  /* the cabin still sits where the other pages have their phone */
+  .visual { position: relative; flex: none; height: 100%; aspect-ratio: 1400 / 1458; max-width: 46vw; border-radius: 28px; overflow: hidden;
+    background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(0,0,0,0.45); }
+  .visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .visual .badge { position: absolute; left: 16px; top: 16px; padding: 8px 14px; border-radius: 18px; font-size: 13px; font-weight: 500;
+    background: rgba(10,12,16,0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line); }
+
+  #case { width: min(580px, 100%); flex: none; padding: 4px 28px 48px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 48px), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 48px), transparent 100%); }
+  #case::-webkit-scrollbar { width: 6px; } #case::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  #case .kicker { margin: 20px 0 6px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); }
+  #case h2 { margin: 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; }
+  #case .lede { margin: 12px 0 28px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+  #case .facts { margin: 0 0 8px; display: grid; gap: 10px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #case .facts div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
+  #case dt { color: var(--muted); font-size: 14px; } #case dd { margin: 0; font-size: 15px; }
+  #case section { padding-top: 36px; }
+  #case h3 { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  #case h4 { margin: 26px 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  #case h4 span { width: 26px; height: 26px; border-radius: 13px; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--orange); color: #0A0C10; }
+  #case p, #case li { font-size: 16.5px; line-height: 1.6; }
+  #case p { margin: 0 0 14px; }
+  #case p.big { font-size: 24px; line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }
+  #case em { font-style: normal; color: var(--blue); }
+  #case strong { font-weight: 600; }
+  #case ul { margin: 0 0 14px; padding-left: 20px; } #case li { margin: 0 0 8px; }
+  #case figure { margin: 18px 0 22px; }
+  #case figure .shot { border-radius: 18px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+  #case figure img { display: block; width: 100%; height: auto; }
+  #case figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+  body.stack main { flex-direction: column; align-items: center; gap: 8px; padding: 8px 20px 0; }
+  body.stack .visual { height: auto; width: min(560px, 100%); max-width: none; border-radius: 22px; }
+  body.stack #case { width: min(560px, 100%); height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; padding: 8px 0 56px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+</head>
+<body>
+<header>
+  <svg class="je" viewBox="2 6 81 96" role="img" aria-label="John Edward"><path d="M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z" fill="currentColor"/><circle cx="20" cy="18" r="7.5" fill="#6A5CFF"/><path d="M35.5 57H73.5A19 19 0 1 0 69.1 69.2" fill="none" stroke="currentColor" stroke-width="11"/></svg>
+  <h1>FlexiTact <span>· case study</span></h1>
+  <button id="back" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M11.5 7H2.5M6 3.5 2.5 7 6 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+</header>
+<main>
+  <div class="visual">
+    <img src="../../assets/flexitact-cabin.webp" width="1400" height="1458" alt="Dark car interior with the FlexiTact UI on the centre screen, and the round jog toggle and rotary joystick on the centre console">
+    <span class="badge">Patent pending</span>
+  </div>
+
+  <article id="case" aria-labelledby="case-title">
+    <p class="kicker">Case study</p>
+    <h2 id="case-title">FlexiTact</h2>
+    <p class="lede">Touchscreen and physical controls, finally working together.</p>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Concept, interaction design, prototyping</dd></div>
+      <div><dt>Type</dt><dd>Personal project · Finnish national patent pending</dd></div>
+      <div><dt>Domain</dt><dd>In-car infotainment</dd></div>
+    </dl>
+
+    <section>
+      <h3>The problem</h3>
+      <p>Cars have moved almost every control onto a touchscreen. Touch is flexible, but it needs your eyes: there’s no edge to feel, the targets are small, and the car is moving. Every adjustment means looking away from the road.</p>
+      <p>Physical buttons are the opposite. You can find them without looking, but each one does only one thing, so a car either needs dozens of them or hides functions back in the screen’s menus.</p>
+      <p>Drivers are left choosing between flexibility and safety. FlexiTact asks why they have to.</p>
+    </section>
+
+    <section>
+      <h3>The idea</h3>
+      <p class="big">Keep the touchscreen, and add two physical controls that can operate anything on it: one chooses <em>what</em> you’re controlling, the other controls it. The screen shows which is which, right where you’re already glancing.</p>
+    </section>
+
+    <section>
+      <h3>Design decisions</h3>
+      <h4><span>1</span>Two controls, two jobs</h4>
+      <p><strong>The jog toggle</strong> moves a highlight along the taskbar (climate, media, phone, calendar and apps) with a nudge left or right. Push it to open or close whatever is in focus.</p>
+      <p><strong>The rotary joystick</strong> acts on that focus. Turn it to adjust, push it in four directions for actions, and press it to confirm.</p>
+      <figure>
+        <div class="shot"><img src="../../assets/flexitact-controls.webp" width="708" height="402" loading="lazy" alt="The two physical controls: a jog toggle labelled Climate, and a rotary joystick showing a thermometer in the centre with steering wheel, seat and defrost icons around it"></div>
+        <figcaption>With Climate in focus, the dial sets the temperature, and its four directions become steering wheel heat, the two seats and defrost.</figcaption>
+      </figure>
+      <h4><span>2</span>The dial adapts to what’s in focus</h4>
+      <p>The same dial does different things depending on what the jog toggle has selected. On climate it sets the temperature; move the focus to media and it becomes volume and track skipping. Its icons change with it, so one physical control covers what would otherwise take a whole row of buttons.</p>
+      <h4><span>3</span>Feedback where you’re already looking</h4>
+      <p>A highlight on the taskbar shows what’s in focus, turning the dial turns the ring on screen, and pressing a direction lights up the matching button. You learn the controls by using them, and never need to look down at your hand.</p>
+      <h4><span>4</span>Predictable without looking</h4>
+      <p>After a few seconds without input, the highlight returns to the last thing you adjusted with the dial, which is climate by default. So a blind turn of the dial always does what you expect, even if you nudged the focus somewhere else a while ago.</p>
+      <h4><span>5</span>Touch still works, and the map stays</h4>
+      <p>Everything can still be done by touch, for passengers or when the car is parked. Navigation is always the background: apps open over the map and close back to it, so the route is never more than one press away.</p>
+    </section>
+
+    <section>
+      <h3>The screen</h3>
+      <p>A split view keeps driving information on the left (speed, speed limit, battery and range, drive mode, wipers and lights) and the map on the right. The taskbar along the bottom holds the things you change while driving: climate, media, favourite contacts, the calendar and the app grid.</p>
+      <figure>
+        <div class="shot"><img src="../../assets/flexitact-screen.webp" width="1500" height="1163" loading="lazy" alt="The FlexiTact screen: speed and speed limit with battery, drive mode, wipers and lights on the left, a map with a route on the right, and a taskbar with climate, media, contacts, calendar and apps"></div>
+        <figcaption>The highlight under the seat-heating icon shows what the controls are acting on.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h3>Prototype</h3>
+      <p>I built FlexiTact as a working web prototype, where touch, the keyboard and on-screen versions of both controls all drive the same interface. It let me tune the details that make or break the idea: how far one step of the dial turns, which actions sit in which direction, and how long the highlight waits before returning.</p>
+    </section>
+
+    <section>
+      <h3>What I’d do next</h3>
+      <ul>
+        <li>Test it in a driving simulator, measuring how long drivers look away from the road compared with touch only.</li>
+        <li>Give the dial haptic detents that change with what’s in focus.</li>
+        <li>Add voice as a third way to drive the same focus.</li>
+      </ul>
+    </section>
+  </article>
+</main>
+<script>
+  // case study beside the cabin on wide screens, below it on narrow ones
+  function layout() {
+    document.body.classList.toggle('stack', document.documentElement.clientWidth < 940);
+  }
+  layout();
+  window.addEventListener('resize', layout);
+
+  // Same as the browser's Back button; if this page was opened directly, go to the portfolio.
+  document.getElementById('back').addEventListener('click', function () {
+    if (window.history.length > 1) { window.history.back(); return; }
+    window.location.href = '../../';
+  });
+
+  // sections rise in as they scroll into view (in the column on desktop, the page on phones)
+  if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from('.visual', { scale: 0.96, autoAlpha: 0, duration: 1, ease: 'power3.out' });
+    const mm = gsap.matchMedia();
+    const reveal = (scroller) => {
+      gsap.from('#case > .kicker, #case > h2, #case > .lede, #case > .facts', { y: 24, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, delay: 0.2 });
+      gsap.utils.toArray('#case section > *').forEach((el) => {
+        gsap.from(el, { y: 28, autoAlpha: 0, duration: 0.7, ease: 'power3.out',
+          scrollTrigger: { trigger: el, scroller: scroller, start: 'top 92%', once: true } });
+      });
+    };
+    mm.add('(min-width: 940px)', () => reveal('#case'));
+    mm.add('(max-width: 939px)', () => reveal(window));
+  }
+</script>
+</body>
+</html>
