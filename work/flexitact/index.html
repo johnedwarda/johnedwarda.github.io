@@ -40,7 +40,15 @@
   /* the cabin still sits where the other pages have their phone */
   .visual { position: relative; flex: none; height: 100%; aspect-ratio: 1400 / 1458; max-width: 46vw; border-radius: 28px; overflow: hidden;
     background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(0,0,0,0.45); }
+  .visual .layer { position: absolute; inset: 0; margin: 0; opacity: 0; visibility: hidden; }
+  .visual .layer.on { opacity: 1; visibility: visible; }
   .visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .visual .fit { background: #0B0E13; }
+  .visual .fit img { inset: 32px 32px 96px; width: calc(100% - 64px); height: calc(100% - 128px); object-fit: contain; border-radius: 16px; }
+  .visual figcaption { position: absolute; left: 28px; right: 28px; bottom: 28px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  /* on wide screens the pictures change on the left as you read, so the inline copies are hidden */
+  body.swap:not(.stack) #case figure { display: none; }
+  body.stack .visual .layer:not([data-key="cabin"]) { display: none; }
   .visual .badge { position: absolute; left: 16px; top: 16px; padding: 8px 14px; border-radius: 18px; font-size: 13px; font-weight: 500;
     background: rgba(10,12,16,0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line); }
 
@@ -84,7 +92,9 @@
 </header>
 <main>
   <div class="visual">
-    <img src="../../assets/flexitact-cabin.webp" width="1400" height="1458" alt="Dark car interior with the FlexiTact UI on the centre screen, and the round jog toggle and rotary joystick on the centre console">
+    <figure class="layer on" data-key="cabin"><img src="../../assets/flexitact-cabin.webp" width="1400" height="1458" alt="Dark car interior with the FlexiTact UI on the centre screen, and the round jog toggle and rotary joystick on the centre console"></figure>
+    <figure class="layer fit" data-key="controls" aria-hidden="true"><img src="../../assets/flexitact-controls.webp" width="708" height="402" alt=""><figcaption>With Climate in focus, the dial sets the temperature, and its four directions become steering wheel heat, the two seats and defrost.</figcaption></figure>
+    <figure class="layer fit" data-key="screen" aria-hidden="true"><img src="../../assets/flexitact-screen.webp" width="1500" height="1163" alt=""><figcaption>The highlight under the seat-heating icon shows what the controls are acting on.</figcaption></figure>
     <span class="badge">Patent pending</span>
   </div>
 
@@ -98,7 +108,7 @@
       <div><dt>Domain</dt><dd>In-car infotainment</dd></div>
     </dl>
 
-    <section>
+    <section data-visual="cabin">
       <h3>The problem</h3>
       <p>Cars have moved almost every control onto a touchscreen. Touch is flexible, but it needs your eyes: there’s no edge to feel, the targets are small, and the car is moving. Every adjustment means looking away from the road.</p>
       <p>Physical buttons are the opposite. You can find them without looking, but each one does only one thing, so a car either needs dozens of them or hides functions back in the screen’s menus.</p>
@@ -112,7 +122,7 @@
 
     <section>
       <h3>Design decisions</h3>
-      <h4><span>1</span>Two controls, two jobs</h4>
+      <h4 data-visual="controls"><span>1</span>Two controls, two jobs</h4>
       <p><strong>The jog toggle</strong> moves a highlight along the taskbar (climate, media, phone, calendar and apps) with a nudge left or right. Push it to open or close whatever is in focus.</p>
       <p><strong>The rotary joystick</strong> acts on that focus. Turn it to adjust, push it in four directions for actions, and press it to confirm.</p>
       <figure>
@@ -125,11 +135,11 @@
       <p>A highlight on the taskbar shows what’s in focus, turning the dial turns the ring on screen, and pressing a direction lights up the matching button. You learn the controls by using them, and never need to look down at your hand.</p>
       <h4><span>4</span>Predictable without looking</h4>
       <p>After a few seconds without input, the highlight returns to the last thing you adjusted with the dial, which is climate by default. So a blind turn of the dial always does what you expect, even if you nudged the focus somewhere else a while ago.</p>
-      <h4><span>5</span>Touch still works, and the map stays</h4>
+      <h4 data-visual="screen"><span>5</span>Touch still works, and the map stays</h4>
       <p>Everything can still be done by touch, for passengers or when the car is parked. Navigation is always the background: apps open over the map and close back to it, so the route is never more than one press away.</p>
     </section>
 
-    <section>
+    <section data-visual="screen">
       <h3>The screen</h3>
       <p>A split view keeps driving information on the left (speed, speed limit, battery and range, drive mode, wipers and lights) and the map on the right. The taskbar along the bottom holds the things you change while driving: climate, media, favourite contacts, the calendar and the app grid.</p>
       <figure>
@@ -143,7 +153,7 @@
       <p>I built FlexiTact as a working web prototype, where touch, the keyboard and on-screen versions of both controls all drive the same interface. It let me tune the details that make or break the idea: how far one step of the dial turns, which actions sit in which direction, and how long the highlight waits before returning.</p>
     </section>
 
-    <section>
+    <section data-visual="cabin">
       <h3>What I’d do next</h3>
       <ul>
         <li>Test it in a driving simulator, measuring how long drivers look away from the road compared with touch only.</li>
@@ -179,7 +189,28 @@
           scrollTrigger: { trigger: el, scroller: scroller, start: 'top 92%', once: true } });
       });
     };
-    mm.add('(min-width: 940px)', () => reveal('#case'));
+    mm.add('(min-width: 940px)', () => {
+      reveal('#case');
+      // as you read, the picture on the left changes to the one that goes with the text
+      document.body.classList.add('swap');
+      const layers = gsap.utils.toArray('.visual .layer');
+      let current = 'cabin';
+      const show = (key) => {
+        if (key === current) return;
+        current = key;
+        layers.forEach((l) => {
+          const on = l.dataset.key === key;
+          gsap.to(l, { autoAlpha: on ? 1 : 0, scale: on ? 1 : 1.02, duration: 0.6, ease: 'power2.out', overwrite: true });
+        });
+      };
+      const marks = gsap.utils.toArray('#case [data-visual]');
+      marks.forEach((m, i) => {
+        ScrollTrigger.create({ trigger: m, scroller: '#case', start: i === marks.length - 1 ? 'top 85%' : 'top 60%', // the last part can't scroll up as far
+          onEnter: () => show(m.dataset.visual),
+          onLeaveBack: () => show(i ? marks[i - 1].dataset.visual : 'cabin') });
+      });
+      return () => { document.body.classList.remove('swap'); layers.forEach((l) => gsap.set(l, { clearProps: 'all' })); };
+    });
     mm.add('(max-width: 939px)', () => reveal(window));
   }
 </script>
